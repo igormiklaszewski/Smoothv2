@@ -1,31 +1,36 @@
-# Smooth v2
+<p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
+<h1 align="center">Smooth v2</h1>
+<p align="center">A shell for Windows 11 that also restyles the windows of your other programs.</p>
 
-Fork projektu [fursonek/smooth](https://github.com/fursonek/smooth) (GPL-3.0). Dodaje jedno: wygląd **okien wszystkich programów**.
+Smooth v2 is a fork of [fursonek/smooth](https://github.com/fursonek/smooth). The bar, the pill, Start, Alt+Tab and quick
+settings come from the original. This fork adds one thing: **window styling across the desktop**.
 
-- paski tytułu z akrylu, miki albo w kolorze akcentu, ciemne lub jasne razem z motywem;
-- zaokrąglone, lekko zaokrąglone albo ostre rogi;
-- ramka w kolorze tapety, jaśniejsza na aktywnym oknie.
+## New in v2: every window
 
-Ustawienia: *Wygląd → Wszystkie okna*. Programy do pominięcia wpisuje się w `%LOCALAPPDATA%\Smooth\config.toml`:
+- **Title bars** in acrylic, mica, tabbed mica or tinted with the accent colour, dark or light to match the theme.
+- **Corners** round, slightly round or square.
+- **Borders** in the colour of your wallpaper, brighter on the active window.
+
+It is on by default and lives under *Settings → Appearance → All windows*. To leave a program alone, add it to
+`%LOCALAPPDATA%\Smooth\config.toml`:
 
 ```toml
 [frames]
 skip = ["obs64.exe"]
 ```
 
-**Ograniczenia.** Wymaga Windows 11. Programy rysujące własny pasek tytułu (np. przeglądarki, VS Code) zachowują go, zwykle zmieniają się im tylko ramka i rogi. Zawartość okien się nie zmienia. Okna programów uruchomionych jako administrator zostają bez zmian. Z `--try` cudze okna nie są ruszane.
+It uses only the window manager's public interface, so nothing is injected into other programs. That also sets the limits:
 
-**Cofanie.** Zamknięcie programu przywraca ramki; po awarii robi to proces strażnik lub `smooth --restore`.
+- Programs that draw their own title bar (many browsers and editors) keep it; usually only the border and corners change.
+- The contents of windows do not change.
+- Windows of programs run as administrator stay as they are.
+- `--try` does not touch other windows.
 
-**Budowanie.** `cargo build --release -p smooth-shell` (Rust i Visual Studio C++ Build Tools). Plik: `target\release\smooth.exe`.
+Quitting gives the frames back. After a crash the guard process does it, and `smooth --restore` does it by hand.
 
-Poniżej opis oryginału.
+> **Window styling is new.** It builds and its logic is tested on Windows in CI, but it has not yet been checked by eye on a real desktop.
 
----
-
-<p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
-<h1 align="center">Smooth</h1>
-<p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
+The pictures on this page come from the original project and do not show the window styling.
 
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
@@ -113,16 +118,24 @@ Replacing a part of the system is only acceptable if it can never leave you with
 
 ## Getting it
 
-Download `smooth.exe` from the [latest release](https://github.com/fursonek/smooth/releases/latest). It is one file:
+There is no release yet. Either download the `smooth-x64` artifact from the latest successful run under
+[Actions](https://github.com/igormiklaszewski/Smoothv2/actions/workflows/ci.yml) (you need to be signed in to GitHub), or build
+it yourself with [Rust](https://rustup.rs) and the Visual Studio C++ build tools:
 
 ```
-smooth.exe --try        beside the Windows taskbar, no keys taken
+cargo build --release -p smooth-shell
+```
+
+The program is then `target\release\smooth.exe`:
+
+```
+smooth.exe --try        beside the Windows taskbar, no keys taken, other windows untouched
 smooth.exe              the real thing
 smooth.exe --install    copies it to your programs, with a shortcut
 ```
 
-The file is not signed, so Windows may warn about it the first time. To build it yourself, get [Rust](https://rustup.rs) and the
-Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
+The file is not signed, so Windows may warn about it the first time. Smooth v2 uses the same data folder as the original,
+so do not run both.
 
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
@@ -134,6 +147,8 @@ it. Smooth is back within a second or two, with a running timer still running. I
 again. Nothing is installed without that click, and *Settings → About* has a switch to stop looking.
 
 ## What it costs
+
+Measured by the author of the original, without window styling.
 
 Release build, Ryzen 7 9800X3D, Radeon RX 7900 XTX, Windows 11 build 26300, December 2026:
 
@@ -157,7 +172,7 @@ else talks to the network only once you switch it on:
 
 | | |
 |---|---|
-| New versions | nothing about you or your computer, to [GitHub](https://github.com/fursonek/smooth/releases) |
+| New versions | nothing about you or your computer, to [GitHub](https://github.com/igormiklaszewski/Smoothv2/releases) |
 | Weather | what you type to find your town, then its coordinates, to [Open-Meteo](https://open-meteo.com) |
 | GitHub activity | your public contributions page, once you enter a user name |
 | Calendars | the `.ics` addresses you add |
@@ -208,6 +223,8 @@ may be left out. For several accounts, give a list of these, or `{"accounts": [.
 The film and the banner above are code too: see [`film`](film).
 
 ## Licence
+
+Based on [Smooth](https://github.com/fursonek/smooth) by its contributors.
 
 The program is free software under the [GNU GPL, version 3](LICENSE). `motion`, `shapes` and `compose` can be used in anything, under
 MIT or Apache 2.0. Weather data by [Open-Meteo](https://open-meteo.com), CC BY 4.0.
