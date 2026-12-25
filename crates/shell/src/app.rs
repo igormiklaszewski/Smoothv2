@@ -1088,6 +1088,22 @@ impl App {
             reduced: !sys.animations,
         };
         self.st.pal = Palette::new(dark, accent, cfg.look.tint);
+        self.frames();
+    }
+    /// The windows of other programs follow the theme and the accent. Not on a trial run, which changes nothing.
+    fn frames(&self) {
+        if self.run.trial {
+            return;
+        }
+        let cfg = &self.st.cfg;
+        let dark = match cfg.look.theme {
+            Theme::Dark => true,
+            Theme::Light => false,
+            Theme::Auto => self.st.look.dark,
+        };
+        let accent = Color::parse(&cfg.look.accent).unwrap_or(self.st.accent);
+        let style = if util::win11() { smooth_core::frames::style(&cfg.frames, dark, accent) } else { None };
+        smooth_platform::frames::apply(style);
     }
     /// Without transparency in Windows there is nothing to blur.
     fn solid(&self) -> bool {
@@ -1911,6 +1927,9 @@ impl App {
             }
             self.after(Tick::Restyle, 25);
         }
+        if was.frames != now.frames {
+            self.frames();
+        }
         if was.general.size != now.general.size || was.bar.edge != now.bar.edge || was.bar.all_screens != now.bar.all_screens {
             let open = self.shown.panel.clone();
             self.start_over();
@@ -2002,6 +2021,7 @@ impl App {
         self.screens.clear();
         if !self.run.trial {
             taskbar::give_back(Duration::from_secs(2));
+            smooth_platform::frames::restore();
         }
     }
 

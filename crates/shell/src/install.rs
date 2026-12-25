@@ -123,6 +123,7 @@ pub fn uninstall() -> Done {
     let to = home().join("smooth.exe");
     call(Call::Quit);
     std::thread::sleep(Duration::from_millis(1500));
+    smooth_platform::frames::restore();
     taskbar::restore();
     let _ = claude_undo();
     set_autostart(false)?;

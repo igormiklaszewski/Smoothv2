@@ -213,6 +213,22 @@ fn rows(l: &mut List, p: Page) {
             }
             accent(l);
             l.field(tr("Typeface"), tr("Name of an installed font; empty for the system one"), Field::Font, "Segoe UI");
+            l.section(tr("All windows"));
+            l.toggle(tr("Style the windows of other programs"), tr("Title bars, borders and corners"), cfg.frames.enabled, |c| c.frames.enabled ^= true);
+            if cfg.frames.enabled {
+                l.pick(
+                    tr("Title bars"),
+                    "",
+                    picks!(cfg.frames.material, frames.material; "Acrylic" => Material::Acrylic, "Mica" => Material::Mica, "Tabbed" => Material::Tabbed, tr("Tinted") => Material::Tint, "Windows" => Material::Windows),
+                );
+                l.pick(
+                    tr("Corners"),
+                    "",
+                    picks!(cfg.frames.corners, frames.corners; tr("Round") => Corners::Round, tr("Slight") => Corners::Small, tr("Square") => Corners::Square, "Windows" => Corners::Windows),
+                );
+                l.toggle(tr("Borders in the accent colour"), "", cfg.frames.borders, |c| c.frames.borders ^= true);
+                l.note(tr("Programs that draw their own title bar keep it. Programs run as administrator are not changed."));
+            }
             l.section(tr("Motion"));
             l.pick(tr("Character"), "", picks!(cfg.look.style, look.style; tr("Springy") => MotionStyle::Springy, tr("Calm") => MotionStyle::Calm));
             l.pick(tr("Speed"), "", picks!(cfg.look.speed, look.speed; tr("Relaxed") => MotionSpeed::Relaxed, tr("Normal") => MotionSpeed::Normal, tr("Snappy") => MotionSpeed::Snappy));

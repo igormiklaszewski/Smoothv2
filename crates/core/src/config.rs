@@ -41,6 +41,11 @@ choice!(
     Seat { Bar, Panel, Hidden }
 );
 choice!(Glass { Live, Wallpaper, Solid });
+choice!(
+    /// What the title bars of other programs are made of.
+    Material { Acrylic, Mica, Tabbed, Tint, Windows }
+);
+choice!(Corners { Round, Small, Square, Windows });
 choice!(Theme { Dark, Light, Auto });
 choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
@@ -119,6 +124,25 @@ pub struct Config {
     pub games: Games,
     pub feeds: Feeds,
     pub ai: Ai,
+    pub frames: Frames,
+}
+
+/// The looks of the windows of other programs.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Frames {
+    pub enabled: bool,
+    pub material: Material,
+    pub corners: Corners,
+    /// A border in the accent colour.
+    pub borders: bool,
+    /// File names of programs to leave alone.
+    pub skip: Vec<String>,
+}
+impl Default for Frames {
+    fn default() -> Self {
+        Self { enabled: true, material: Material::Acrylic, corners: Corners::Round, borders: true, skip: vec![] }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -374,6 +398,7 @@ impl Config {
             games: section(&t, "games"),
             feeds: section(&t, "feeds"),
             ai: section(&t, "ai"),
+            frames: section(&t, "frames"),
         };
         c.repair();
         c

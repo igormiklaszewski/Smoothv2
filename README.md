@@ -1,3 +1,28 @@
+# Smooth v2
+
+Fork projektu [fursonek/smooth](https://github.com/fursonek/smooth) (GPL-3.0). Dodaje jedno: wygląd **okien wszystkich programów**.
+
+- paski tytułu z akrylu, miki albo w kolorze akcentu, ciemne lub jasne razem z motywem;
+- zaokrąglone, lekko zaokrąglone albo ostre rogi;
+- ramka w kolorze tapety, jaśniejsza na aktywnym oknie.
+
+Ustawienia: *Wygląd → Wszystkie okna*. Programy do pominięcia wpisuje się w `%LOCALAPPDATA%\Smooth\config.toml`:
+
+```toml
+[frames]
+skip = ["obs64.exe"]
+```
+
+**Ograniczenia.** Wymaga Windows 11. Programy rysujące własny pasek tytułu (np. przeglądarki, VS Code) zachowują go, zwykle zmieniają się im tylko ramka i rogi. Zawartość okien się nie zmienia. Okna programów uruchomionych jako administrator zostają bez zmian. Z `--try` cudze okna nie są ruszane.
+
+**Cofanie.** Zamknięcie programu przywraca ramki; po awarii robi to proces strażnik lub `smooth --restore`.
+
+**Budowanie.** `cargo build --release -p smooth-shell` (Rust i Visual Studio C++ Build Tools). Plik: `target\release\smooth.exe`.
+
+Poniżej opis oryginału.
+
+---
+
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
 <h1 align="center">Smooth</h1>
 <p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
