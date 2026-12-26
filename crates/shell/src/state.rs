@@ -146,6 +146,8 @@ pub enum Act {
     App(String),
     Windows(String),
     Launch(String),
+    /// An entry of a jump list, and the app it belongs to.
+    Jump(smooth_platform::jumplist::Target, String),
     Admin(String),
     NewWindow(String),
     Pin(String),
@@ -330,6 +332,8 @@ pub enum Pill {
 }
 
 pub struct State {
+    /// The jump list of the app whose menu is open.
+    pub jump: (String, Vec<smooth_platform::jumplist::Group>),
     pub cfg: Config,
     pub look: os::util::SystemLook,
     pub pal: Palette,
@@ -421,6 +425,7 @@ impl State {
         let accent = smooth_core::color::rgb(0x7aa2f7);
         let now = os::util::local_now();
         State {
+            jump: Default::default(),
             pal: Palette::new(true, accent, cfg.look.tint),
             cfg,
             look,

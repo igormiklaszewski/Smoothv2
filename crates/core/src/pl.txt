@@ -495,3 +495,5 @@ Programs that draw their own title bar keep it. Programs run as administrator ar
 Border = Ramka
 None = Brak
 Subtle = Delikatna
+Frequent = Częste
+Tasks = Zadania

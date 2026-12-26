@@ -26,7 +26,12 @@ It uses only the window manager's public interface, so nothing is injected into 
 - Windows of programs run as administrator stay as they are.
 - `--try` does not touch other windows.
 
-Quitting gives the frames back. After a crash the guard process does it, and `smooth --restore` does it by hand.
+Quitting gives the frames back.
+
+## New in v2: jump lists
+
+A right click on an app on the bar shows what the Windows taskbar would: pinned and recent items, the app's own categories and
+its tasks. The code comes from [Muelle](https://github.com/crafter-station/Muelle) (MIT). After a crash the guard process does it, and `smooth --restore` does it by hand.
 
 > **Window styling is new.** It builds and its logic is tested on Windows in CI, but it has not yet been checked by eye on a real desktop.
 

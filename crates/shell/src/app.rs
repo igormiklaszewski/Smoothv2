@@ -1617,6 +1617,11 @@ impl App {
         self.shown.tip = None;
         self.cancel(Tick::Tip);
         self.focus = None;
+        // Read before the menu is measured.
+        if let What::Menu(Menu::App(id)) = &what {
+            let windows: Vec<isize> = self.st.tasks.iter().filter(|t| t.id == *id).flat_map(|t| t.windows.iter().copied()).collect();
+            self.st.jump = (id.clone(), if id.starts_with("steam:") { vec![] } else { smooth_platform::jumplist::of(id, &windows) });
+        }
         self.shown.menu = Some(Panel { what, monitor, from: rect(x, y, 0.0, 0.0) });
         self.dirty |= topic::VIEW;
         if !self.run.hands_off {

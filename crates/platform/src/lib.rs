@@ -9,6 +9,7 @@ pub mod clipboard;
 pub mod files;
 pub mod frames;
 pub mod image;
+pub mod jumplist;
 pub mod keys;
 pub mod media;
 pub mod net;

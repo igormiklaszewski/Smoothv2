@@ -59,6 +59,12 @@ impl App {
             Act::Windows(id) => self.open(What::Windows(id), Some(at.monitor), Some(at.from)),
             Act::Launch(id) => self.launch(id, false),
             Act::Admin(id) => self.launch(id, true),
+            Act::Jump(target, id) => {
+                let program = self.st.app(&id).map(|a| a.target.clone()).filter(|t| !t.is_empty());
+                self.expect();
+                self.close(false);
+                smooth_platform::jumplist::open(&target, program.as_deref());
+            }
             Act::NewWindow(id) => self.launch(id, false),
             Act::Pin(id) => {
                 let mut v = self.st.pins().to_vec();

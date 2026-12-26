@@ -35,7 +35,7 @@ fn items(st: &State, m: &Menu) -> Vec<Option<Item>> {
             let t = st.tasks.iter().find(|t| t.id == *id);
             let open = t.is_some_and(|t| !t.windows.is_empty());
             let game = id.starts_with("steam:");
-            let mut v = vec![];
+            let mut v = jump(st, id);
             if open && !game {
                 v.push(i(g::ADD, tr("New window"), Act::NewWindow(id.clone())));
             } else if !open {
@@ -137,6 +137,38 @@ fn items(st: &State, m: &Menu) -> Vec<Option<Item>> {
             v
         }
     }
+}
+
+/// What the app remembers: it goes on top, as on the taskbar.
+fn jump(st: &State, id: &str) -> Vec<Option<Item>> {
+    use smooth_platform::jumplist::{Entry, Section};
+    let mut v = vec![];
+    if st.jump.0 != id {
+        return v;
+    }
+    for group in &st.jump.1 {
+        let (name, glyph, most) = match &group.section {
+            Section::Pinned => (tr("Pinned").to_string(), g::PIN, 5),
+            Section::Frequent => (tr("Frequent").to_string(), g::WINDOW, 6),
+            Section::Recent => (tr("Recent").to_string(), g::WINDOW, 6),
+            Section::Tasks => (tr("Tasks").to_string(), g::ADD, 5),
+            Section::Custom(name) => (name.clone(), g::WINDOW, 6),
+        };
+        v.push(Some(Item { glyph: QUESTION, label: name, act: Act::None, bad: false }));
+        for e in group
+            .entries
+            .iter()
+            .filter_map(|e| match e {
+                Entry::Item { label, target } => Some((label, target)),
+                Entry::Separator => None,
+            })
+            .take(most)
+        {
+            v.push(Some(Item { glyph, label: e.0.clone(), act: Act::Jump(e.1.clone(), id.into()), bad: false }));
+        }
+        v.push(None);
+    }
+    v
 }
 
 pub fn size(st: &State, sh: &Shared, m: &Menu) -> (f32, f32) {
