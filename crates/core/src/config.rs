@@ -46,6 +46,10 @@ choice!(
     Material { Acrylic, Mica, Tabbed, Tint, Windows }
 );
 choice!(Corners { Round, Small, Square, Windows });
+choice!(
+    /// The line around the windows of other programs.
+    Border { None, Subtle, Accent, Windows }
+);
 choice!(Theme { Dark, Light, Auto });
 choice!(MotionStyle { Springy, Calm });
 choice!(MotionSpeed { Normal, Relaxed, Snappy });
@@ -134,14 +138,13 @@ pub struct Frames {
     pub enabled: bool,
     pub material: Material,
     pub corners: Corners,
-    /// A border in the accent colour.
-    pub borders: bool,
+    pub border: Border,
     /// File names of programs to leave alone.
     pub skip: Vec<String>,
 }
 impl Default for Frames {
     fn default() -> Self {
-        Self { enabled: true, material: Material::Acrylic, corners: Corners::Round, borders: true, skip: vec![] }
+        Self { enabled: true, material: Material::Acrylic, corners: Corners::Round, border: Border::None, skip: vec![] }
     }
 }
 

@@ -9,7 +9,7 @@ settings come from the original. This fork adds one thing: **window styling acro
 
 - **Title bars** in acrylic, mica, tabbed mica or tinted with the accent colour, dark or light to match the theme.
 - **Corners** round, slightly round or square.
-- **Borders** in the colour of your wallpaper, brighter on the active window.
+- **Borders** removed by default; or subtle, in the colour of your wallpaper, or as Windows draws them.
 
 It is on by default and lives under *Settings → Appearance → All windows*. To leave a program alone, add it to
 `%LOCALAPPDATA%\Smooth\config.toml`:

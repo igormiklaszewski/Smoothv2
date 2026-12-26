@@ -226,7 +226,11 @@ fn rows(l: &mut List, p: Page) {
                     "",
                     picks!(cfg.frames.corners, frames.corners; tr("Round") => Corners::Round, tr("Slight") => Corners::Small, tr("Square") => Corners::Square, "Windows" => Corners::Windows),
                 );
-                l.toggle(tr("Borders in the accent colour"), "", cfg.frames.borders, |c| c.frames.borders ^= true);
+                l.pick(
+                    tr("Border"),
+                    "",
+                    picks!(cfg.frames.border, frames.border; tr("None") => Border::None, tr("Subtle") => Border::Subtle, tr("Accent") => Border::Accent, "Windows" => Border::Windows),
+                );
                 l.note(tr("Programs that draw their own title bar keep it. Programs run as administrator are not changed."));
             }
             l.section(tr("Motion"));

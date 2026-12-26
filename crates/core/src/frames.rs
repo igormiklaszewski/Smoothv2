@@ -1,6 +1,6 @@
 //! How the frames of other programs' windows should look. Only decided here; `platform::frames` does it.
 use crate::color::Color;
-use crate::config::{Corners, Frames, Material};
+use crate::config::{Border, Corners, Frames, Material};
 
 /// Which colour a frame takes. Numbers are `0x00BBGGRR`, as Windows wants them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -55,7 +55,16 @@ pub fn style(cfg: &Frames, dark: bool, accent: Color) -> Option<Style> {
         }
         Material::Windows => (Backdrop::Windows, Paint::Windows, Paint::Windows),
     };
-    let (border, border_inactive) = if !cfg.borders { (Paint::Windows, Paint::Windows) } else { (Paint::Colour(bgr(accent)), Paint::Colour(bgr(base.mix(accent, 0.3)))) };
+    let (border, border_inactive) = match cfg.border {
+        Border::None => (Paint::Hidden, Paint::Hidden),
+        // Hardly there: the active window is a shade lighter or darker than the rest.
+        Border::Subtle => {
+            let ink = if dark { Color::WHITE } else { Color::BLACK };
+            (Paint::Colour(bgr(base.mix(ink, 0.18))), Paint::Colour(bgr(base.mix(ink, 0.08))))
+        }
+        Border::Accent => (Paint::Colour(bgr(accent)), Paint::Colour(bgr(base.mix(accent, 0.3)))),
+        Border::Windows => (Paint::Windows, Paint::Windows),
+    };
     let skip = cfg.skip.iter().map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()).collect();
     Some(Style { dark, corners: cfg.corners, backdrop, border, border_inactive, caption, text, skip })
 }
@@ -80,14 +89,20 @@ mod tests {
         assert_eq!(style(&cfg, true, rgb(0x7aa2f7)), None);
     }
     #[test]
-    fn colours_are_turned_around_for_windows() {
+    fn no_line_around_windows_unless_asked_for() {
         let s = style(&Frames::default(), true, rgb(0xff0000)).unwrap();
+        assert_eq!((s.border, s.border_inactive), (Paint::Hidden, Paint::Hidden));
+    }
+    #[test]
+    fn colours_are_turned_around_for_windows() {
+        let cfg = Frames { border: Border::Accent, ..Default::default() };
+        let s = style(&cfg, true, rgb(0xff0000)).unwrap();
         assert_eq!(s.border, Paint::Colour(0x0000ff));
         assert_eq!((s.backdrop, s.caption), (Backdrop::Acrylic, Paint::Windows));
     }
     #[test]
     fn tint_paints_the_title_bar_and_leaves_the_backdrop() {
-        let cfg = Frames { material: Material::Tint, borders: false, ..Default::default() };
+        let cfg = Frames { material: Material::Tint, border: Border::Windows, ..Default::default() };
         let s = style(&cfg, false, rgb(0x7aa2f7)).unwrap();
         assert_eq!((s.backdrop, s.border, s.text), (Backdrop::Windows, Paint::Windows, Paint::Colour(0)));
         assert!(matches!(s.caption, Paint::Colour(_)));
